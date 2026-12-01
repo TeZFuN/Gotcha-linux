@@ -1,294 +1,132 @@
-# Gotcha Linux
+<div align="center">
 
-Форк проекта **[Gotcha](https://github.com/hedromanie/Gotcha)** — инструмента для тестирования сетевой безопасности, портированный на Linux и переписанный с Python/GTK3 на **C++17 + Qt6 + libpcap**.
+# 🐧 Gotcha Linux
 
----
+**Линукс-форк проекта [Gotcha](https://github.com/hedromanie/Gotcha) — инструмента для тестирования сетевой безопасности и стресс-тестирования, адаптированный под Linux.**
 
-## 🚀 Особенности
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Linux-informational)](#-установка)
+[![Python](https://img.shields.io/badge/python-3-blue)](#-установка)
+[![GUI](https://img.shields.io/badge/GUI-GTK3-orange)](#-возможности)
 
-- **Нативный Qt6-интерфейс** на C++ — единый бинарник, никаких Python-зависимостей.
-- **Все атаки вынесены в отдельные C++ бинарники** на `libpcap` для максимальной производительности (миллионы PPS).
-- **Единая сборка в AppImage** — один файл, который запускается на любом Linux без установки Qt6 и libpcap.
-- **Автоматический запрос root** через `pkexec`/`sudo` — программа сама повышает права при запуске.
-- **Восстановление графического окружения** (`DISPLAY`, `XAUTHORITY`, `WAYLAND_DISPLAY`) при запуске под root — GUI работает без `sudo -E`.
+[Возможности](#-возможности) • [Установка](#-установка) • [Запуск](#-запуск) • [Дисклеймер](#-дисклеймер)
 
----
-
-## ⚡ Доступные атаки
-
-| Атака | Описание |
-|---|---|
-| **DHCP Starvation** | Исчерпание пула IP-адресов DHCP-сервера (DORA с уникальными MAC). |
-| **ARP Spoofing** | Подмена ARP-таблиц (MITM) с восстановлением после остановки. |
-| **DoS (TCP/UDP/ICMP/ARP)** | Высокоинтенсивный флуд выбранным протоколом с поддержкой случайного IP/MAC. |
-| **DNS Spoofing** | Подмена DNS-ответов по правилам (домен → IP) с масками и catch-all. |
-| **MAC Flood** | Переполнение CAM-таблицы коммутатора. |
-| **Intercept** | Перехват, анализ, редактирование и пересылка пакетов через `libpcap`. |
+</div>
 
 ---
 
-## 📋 Требования
+## 📖 О проекте
 
-### Runtime (для запуска готового AppImage)
+**Gotcha Linux** — официальный Linux-порт утилиты [hedromanie/Gotcha](https://github.com/hedromanie/Gotcha), изначально написанной под Windows. Форк адаптирует инструмент для работы на любом Linux-дистрибутиве, поддерживающем `libpcap`: Arch/Manjaro, Debian/Ubuntu/Kali, Fedora/RHEL, ALT Linux, Gentoo, Void Linux и др.
 
-Ничего, кроме ядра Linux и X11/Wayland. Всё остальное упаковано внутрь.
+> Оригинальный проект (Windows): **[hedromanie/Gotcha](https://github.com/hedromanie/Gotcha)**
+> Этот форк (Linux): **TeZFuN/Gotcha-linux**
 
-> На системах без FUSE2 (Ubuntu 22.04+, Debian 12+): `sudo apt install libfuse2`
+## ✨ Возможности
 
-### Для сборки из исходников
+- 🖥️ **Полнофункциональный GTK-интерфейс на Python** — замена оригинального Windows GUI.
+- ⚡ **Нативные C++-бинарники** для сетевых модулей — используют `libpcap`, что обеспечивает максимальную производительность по сравнению с чисто Python-реализацией.
+- 📦 **Портативность** — проект распространяется в виде архива с исходным кодом и разворачивается на любой Linux-системе без привязки к конкретному дистрибутиву.
+- 🔧 Поддержка основных протокольных атак для контролируемого тестирования сетевой инфраструктуры (ARP, флуд-модули и т.д. — см. бинарники в `bin/`).
 
-- **CMake** ≥ 3.16
-- **GCC** ≥ 9 или **Clang** ≥ 10
-- **Qt6** (модули Widgets, Network, Gui)
-- **libpcap** (dev-пакет)
-- **pkg-config**
+## 📦 Установка
 
----
-
-## 🛠 Установка зависимостей
-
-### Arch Linux / Manjaro / Garuda
-
-```bash
-sudo pacman -S --needed base-devel cmake pkgconf qt6-base libpcap
-```
-
-Для сборки AppImage дополнительно:
-
-```bash
-sudo pacman -S --needed patchelf qt6-svg
-```
-
-### Debian / Ubuntu / Kali
-
-```bash
-sudo apt update
-sudo apt install -y build-essential cmake pkg-config \
-    qt6-base-dev qt6-base-dev-tools libpcap-dev \
-    libgl1-mesa-dev libxkbcommon-dev
-```
-
-Для сборки AppImage:
-
-```bash
-sudo apt install -y patchelf qt6-svg-dev
-```
-
-### Fedora / RHEL / Rocky / AlmaLinux
-
-```bash
-sudo dnf install -y gcc gcc-c++ make cmake pkgconf-pkg-config \
-    qt6-qtbase-devel libpcap-devel mesa-libGL-devel libxkbcommon-devel
-```
-
-### ALT Linux
-
-```bash
-sudo apt-get install -y gcc-c++ make cmake pkg-config \
-    qt6-base-devel libpcap-devel libGL-devel libxkbcommon-devel
-```
-
-### openSUSE
-
-```bash
-sudo zypper install -y gcc gcc-c++ make cmake pkg-config \
-    qt6-base-devel libpcap-devel Mesa-libGL-devel libxkbcommon-devel
-```
-
-### Void Linux
-
-```bash
-sudo xbps-install -S base-devel cmake pkg-config \
-    qt6-base-devel libpcap-devel MesaLib-devel libxkbcommon-devel
-```
-
-### Gentoo
-
-```bash
-sudo emerge dev-build/cmake sys-devel/gcc dev-util/pkgconf \
-    dev-qt/qtbase net-libs/libpcap
-```
-
-### Alpine
-
-```bash
-sudo apk add build-base cmake pkgconf \
-    qt6-qtbase-dev libpcap-dev mesa-dev libxkbcommon-dev
-```
-
----
-
-## 🔨 Сборка
-
-### Быстрая сборка (на машине, где уже есть Qt6)
+### 1. Склонируйте репозиторий
 
 ```bash
 git clone https://github.com/TeZFuN/Gotcha-linux.git
 cd Gotcha-linux
-
-mkdir -p build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release
-cmake --build . -j$(nproc)
 ```
 
-Готовый бинарник: `build/GotchaLinux`.
+### 2. Установите зависимости
 
-### Автоматическая сборка + запуск (рекомендуется)
-
-В репозитории есть `run.sh` — интерактивный установщик, сборщик и launcher:
+<details>
+<summary><b>Arch Linux / Manjaro</b></summary>
 
 ```bash
-chmod +x run.sh
-./run.sh
+sudo pacman -S libpcap qt5-base base-devel python-gobject gtk3 arp-scan
+pip3 install scapy netifaces
 ```
+</details>
 
-Меню:
-
-```
-  1) Проверить окружение
-  2) Установить системные зависимости
-  3) Собрать GotchaLinux из исходников
-  4) Проверить C++ helper-бинарники
-  5) Запустить Gotcha Linux
-  6) Всё сразу: install + build + check + run
-  7) Очистить build/ и пересобрать
-  0) Выход
-```
-
-Режимы командной строки:
+<details>
+<summary><b>Debian / Ubuntu / Kali</b></summary>
 
 ```bash
-./run.sh install    # только установить зависимости
-./run.sh build      # только собрать
-./run.sh run        # только запустить
-./run.sh all        # install + build + run
-./run.sh check      # проверить окружение
-./run.sh --clean build    # чистая пересборка
-./run.sh --debug build    # сборка с отладочными символами
+sudo apt update
+sudo apt install libpcap-dev qtbase5-dev build-essential python3-gi gir1.2-gtk-3.0 arp-scan
+pip3 install scapy netifaces
 ```
+</details>
 
-### Сборка AppImage (для распространения на флешке)
-
-Скрипт `build-appimage.sh` собирает самодостаточный `.AppImage`, включающий Qt6, libpcap и все helper-бинарники.
-
-**Что нужно положить рядом со скриптом:**
-
-```
-gotcha-build/
-├── build-appimage.sh
-├── main                  ← скомпилированный главный бинарник
-├── bin/                  ← helper-бинарники атак
-│   ├── DHCPstarvation
-│   ├── ARPspoof
-│   ├── NPtcpT
-│   ├── NPudpT
-│   ├── NPicmpT
-│   ├── NParpT
-│   ├── DNSspoof
-│   ├── intercept
-│   └── MACflood
-└── gotcha.png            ← (опц.) иконка 256×256
-```
-
-**Запуск:**
+<details>
+<summary><b>Fedora / RHEL</b></summary>
 
 ```bash
-chmod +x build-appimage.sh
-./build-appimage.sh --clean
+sudo dnf install libpcap-devel qt5-qtbase-devel gcc-c++ make python3-gobject gtk3-devel arp-scan
+pip3 install scapy netifaces
 ```
+</details>
 
-Скрипт:
-
-1. Скачает `linuxdeploy` и `linuxdeploy-plugin-qt` в `tools/`.
-2. Соберёт `AppDir/` с `qt.conf`, `AppRun`-wrapper'ом, `.desktop` и иконкой.
-3. Запустит linuxdeploy с плагином Qt — подтянет Qt6, libpcap, xcb-плагины.
-4. Упакует всё в `Gotcha-x86_64.AppImage`.
-5. **Уберёт за собой** `AppDir/`, `.qt-plugins-curated/`, `.qmake6-wrapper`, `squashfs-root/`.
-
-**Флаги:**
+<details>
+<summary><b>ALT Linux</b></summary>
 
 ```bash
-./build-appimage.sh --clean            # пересобрать с нуля
-./build-appimage.sh --skip-appstream   # не генерить appdata.xml (если AppStream-валидация падает)
-./build-appimage.sh --keep-work        # не удалять AppDir после сборки (для отладки)
-./build-appimage.sh --no-download      # не скачивать linuxdeploy заново
+sudo apt-get install libpcap-devel qt5-qtbase-devel gcc-c++ make python3-module-gi gtk+3.0 arp-scan
+pip3 install scapy netifaces
 ```
+</details>
 
-Готовый AppImage — **~60–90 МиБ**, запускается на любой системе с X11/Wayland.
-
----
-
-## ▶️ Запуск
-
-### Прямой запуск бинарника
+<details>
+<summary><b>Gentoo</b></summary>
 
 ```bash
-# Программа сама запросит root через pkexec/sudo
-./build/GotchaLinux
-
-# Или явно от root
-sudo -E ./build/GotchaLinux
+sudo emerge net-libs/libpcap dev-qt/qtgui:5 sys-devel/gcc sys-devel/make dev-python/pygobject x11-libs/gtk+:3 net-analyzer/arp-scan
+pip3 install scapy netifaces
 ```
+</details>
 
-### Запуск AppImage
+<details>
+<summary><b>Void Linux</b></summary>
 
 ```bash
-chmod +x Gotcha-x86_64.AppImage
+sudo xbps-install -S libpcap-devel qt5-devel base-devel python3-PyGObject gtk+3-devel arp-scan
+pip3 install scapy netifaces
+```
+</details>
 
-# Двойной клик в файловом менеджере ИЛИ:
-./Gotcha-x86_64.AppImage
+## 🚀 Запуск
 
-# Если система без FUSE2:
-./Gotcha-x86_64.AppImage --appimage-extract-and-run
+Программе требуются root-привилегии для работы с сырыми сокетами и `libpcap`:
+
+```bash
+sudo python3 newgui.py
 ```
 
-При запуске без root программа автоматически перезапустится через `pkexec` (GUI-friendly) или `sudo -E` (fallback).
+> 💡 **Совет:** для мониторинга пакетов, генерируемых программой, рекомендуется параллельно запустить **[Wireshark](https://www.wireshark.org/)**.
 
----
-
-## 📁 Структура проекта
+## 📁 Структура репозитория
 
 ```
 Gotcha-linux/
-├── main.cpp                 # весь Qt6-интерфейс (однофайловый порт)
-├── CMakeLists.txt           # сборка Qt6 + libpcap
-├── run.sh                   # универсальный installer/builder/launcher
-├── build-appimage.sh        # сборка AppImage
-├── README.md
-└── bin/                     # helper-бинарники атак (C++ + libpcap)
-    ├── DHCPstarvation
-    ├── ARPspoof
-    ├── NPtcpT
-    ├── NPudpT
-    ├── NPicmpT
-    ├── NParpT
-    ├── DNSspoof
-    ├── intercept
-    └── MACflood
+├── bin/          # нативные C++-бинарники сетевых модулей (libpcap)
+├── newgui.py     # точка входа — GTK-интерфейс
+└── README.md
 ```
 
----
+## 🗒️ Релизы
 
-## ⚠️ Предупреждение
+Проект развивается через теги релизов (например, `linux-v0.951`, `Gotcha-linux_V0.99`) — актуальный список и changelog смотрите на странице **[Releases](https://github.com/TeZFuN/Gotcha-linux/releases)**.
 
-Данный инструмент предназначен **исключительно** для тестирования собственных сетей или сетей, на которые у вас есть **письменное разрешение**. Любое несанкционированное использование является **противозаконным** и влечёт уголовную ответственность. Автор не несёт ответственности за неправомерное использование.
+## ⚠️ Дисклеймер
 
----
+Gotcha Linux — инструмент для **тестирования сетевой безопасности в контролируемой среде** (собственная лаборатория, стенд, сеть, на использование которой у вас есть явное разрешение). Использование инструмента против чужой инфраструктуры без согласия владельца может быть незаконным. Автор и контрибьюторы не несут ответственности за неправомерное использование.
 
-## 🐛 Известные проблемы
+## 🤝 Благодарности
 
-- **`QList::operator[]: index out of range` при выходе** — известный баг QPA-плагина Qt 6.12. Обходится через `std::_Exit(rc)` после `app.exec()` в `main.cpp`. Будет исправлено при обновлении Qt.
-- **`env: … Отказано в доступе` при запуске AppImage без sudo** — FUSE-mount user-private, `pkexec` не видит `/tmp/.mount_XXXX/`. Исправляется через `$APPIMAGE` в `relaunchAsRoot()`: перезапускать сам `.AppImage`, а не внутренний бинарник.
-
----
-
-## 📚 Ссылки
-
-- Оригинальный проект: [hedromanie/Gotcha](https://github.com/hedromanie/Gotcha)
-- Данный форк: [TeZFuN/Gotcha-linux](https://github.com/TeZFuN/Gotcha-linux)
-
----
+- **[hedromanie](https://github.com/hedromanie)** — автор оригинального проекта Gotcha (Windows)
+- **[TeZFuN](https://github.com/TeZFuN)** — автор официального Linux-форка
 
 ## 📄 Лицензия
 
-Проект распространяется под лицензией **MIT**.
+Проект распространяется под лицензией **MIT** — см. файл [LICENSE](LICENSE).
