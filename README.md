@@ -1,132 +1,45 @@
-<div align="center">
-
-# 🐧 Gotcha Linux
-
-**Линукс-форк проекта [Gotcha](https://github.com/hedromanie/Gotcha) — инструмента для тестирования сетевой безопасности и стресс-тестирования, адаптированный под Linux.**
-
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Linux-informational)](#-установка)
-[![Python](https://img.shields.io/badge/python-3-blue)](#-установка)
-[![GUI](https://img.shields.io/badge/GUI-GTK3-orange)](#-возможности)
-
-[Возможности](#-возможности) • [Установка](#-установка) • [Запуск](#-запуск) • [Дисклеймер](#-дисклеймер)
-
-</div>
-
----
-
-## 📖 О проекте
-
-**Gotcha Linux** — официальный Linux-порт утилиты [hedromanie/Gotcha](https://github.com/hedromanie/Gotcha), изначально написанной под Windows. Форк адаптирует инструмент для работы на любом Linux-дистрибутиве, поддерживающем `libpcap`: Arch/Manjaro, Debian/Ubuntu/Kali, Fedora/RHEL, ALT Linux, Gentoo, Void Linux и др.
-
-> Оригинальный проект (Windows): **[hedromanie/Gotcha](https://github.com/hedromanie/Gotcha)**
-> Этот форк (Linux): **TeZFuN/Gotcha-linux**
-
-## ✨ Возможности
-
-- 🖥️ **Полнофункциональный GTK-интерфейс на Python** — замена оригинального Windows GUI.
-- ⚡ **Нативные C++-бинарники** для сетевых модулей — используют `libpcap`, что обеспечивает максимальную производительность по сравнению с чисто Python-реализацией.
-- 📦 **Портативность** — проект распространяется в виде архива с исходным кодом и разворачивается на любой Linux-системе без привязки к конкретному дистрибутиву.
-- 🔧 Поддержка основных протокольных атак для контролируемого тестирования сетевой инфраструктуры (ARP, флуд-модули и т.д. — см. бинарники в `bin/`).
-
-## 📦 Установка
-
-### 1. Склонируйте репозиторий
-
-```bash
-git clone https://github.com/TeZFuN/Gotcha-linux.git
+<div align="center">Gotcha LinuxНативный Linux-порт утилиты Gotcha для тестирования сетевой безопасности и стресс-тестирования сетевой инфраструктуры в контролируемой среде.Релизы · Оригинальный проект (Windows)</div>📌 О проектеGotcha Linux — порт проекта hedromanie/Gotcha под Linux. В актуальной ветке main проект переведён на стек C++ / CMake (Qt5) и Go с комплектом сетевых модулей и скриптами для быстрого запуска и сборки AppImage.Утилита рассчитана на работу в любых дистрибутивах Linux с поддержкой libpcap (Arch Linux, Manjaro, Debian, Ubuntu, Kali Linux, Fedora, RHEL, ALT Linux, Gentoo, Void Linux и др.).ПараметрЗначениеЯзыкиC++ (71.8%), Go (15.6%), Shell (12.2%), CMake (0.4%)Система сборкиCMake (CMakeLists.txt), Go modules (bin/go.mod)Формат поставкиИсходный код, скрипт запуска run.sh, сборка AppImage (build-appimage.sh)ПлатформаLinux (libpcap, сырые сокеты — требуются права root)⚡ Сетевые модули (bin/)В каталоге bin/ собраны модули на C++ и Go для различных сценариев тестирования сети.Модули на C++ФайлНазначениеARPspoof.cppТестирование ARP-спуфинга (ARP spoofing / MITM)DNSspoof.cppТестирование подмены DNS-ответов (DNS spoofing)DHCP.cppБазовая работа и тестирование протокола DHCPDHCPstarvation.cppТестирование исчерпания пула адресов (DHCP starvation)MACflood.cpp / mac_flood.cppПроверка устойчивости коммутаторов к переполнению таблицы MAC-адресов (MAC flooding)tcp_flood.cppНагрузочное тестирование TCP-трафиком (TCP flood)upddos.cppНагрузочное тестирование UDP-трафикомismp.cppМодуль работы с ICMP / сетевыми проверкамиМодули на GoФайлНазначениеmain.goТочка входа и маршрутизация Go-модулейARPspoof.goРеализация ARP-спуфинга на GoNParpT.goСетевой модуль ARP-тестированияNPicmpT.goСетевой модуль ICMP-тестированияNPtcpT.goСетевой модуль TCP-тестированияNPudpT.goСетевой модуль UDP-тестированияgo.mod / go.sumОписание зависимостей и контрольные суммы Go📦 Установка зависимостейДля сборки и работы проекта требуются компилятор C++, CMake, libpcap, Qt5 и Go (для модулей в bin/).<details open>
+<summary><b>Arch Linux / Manjaro</b></summary>sudo pacman -S base-devel cmake git libpcap qt5-base go arp-scan
+</details><details>
+<summary><b>Debian / Ubuntu / Kali Linux</b></summary>sudo apt update
+sudo apt install build-essential cmake git libpcap-dev qtbase5-dev golang arp-scan
+</details><details>
+<summary><b>Fedora / RHEL</b></summary>sudo dnf install gcc-c++ make cmake git libpcap-devel qt5-qtbase-devel golang arp-scan
+</details><details>
+<summary><b>Другие дистрибутивы (ALT Linux, Gentoo, Void Linux)</b></summary>Установите эквивалентные пакеты для вашей системы:Компилятор и сборка: gcc-c++ / clang, make, cmake, gitСетевые библиотеки: заголовочные файлы libpcap (libpcap-devel / libpcap-dev) и arp-scanGUI: базовые пакеты и dev-заголовки Qt5 (qt5-base / qtbase5-dev)Go: инструментарий go / golang</details>🚀 Сборка и запуск[!IMPORTANT]
+Для работы с libpcap и сырыми сокетами приложению требуются права суперпользователя (root).1. Клонирование репозиторияgit clone https://github.com/TeZFuN/Gotcha-linux.git
 cd Gotcha-linux
-```
-
-### 2. Установите зависимости
-
-<details>
-<summary><b>Arch Linux / Manjaro</b></summary>
-
-```bash
-sudo pacman -S libpcap qt5-base base-devel python-gobject gtk3 arp-scan
-pip3 install scapy netifaces
-```
-</details>
-
-<details>
-<summary><b>Debian / Ubuntu / Kali</b></summary>
-
-```bash
-sudo apt update
-sudo apt install libpcap-dev qtbase5-dev build-essential python3-gi gir1.2-gtk-3.0 arp-scan
-pip3 install scapy netifaces
-```
-</details>
-
-<details>
-<summary><b>Fedora / RHEL</b></summary>
-
-```bash
-sudo dnf install libpcap-devel qt5-qtbase-devel gcc-c++ make python3-gobject gtk3-devel arp-scan
-pip3 install scapy netifaces
-```
-</details>
-
-<details>
-<summary><b>ALT Linux</b></summary>
-
-```bash
-sudo apt-get install libpcap-devel qt5-qtbase-devel gcc-c++ make python3-module-gi gtk+3.0 arp-scan
-pip3 install scapy netifaces
-```
-</details>
-
-<details>
-<summary><b>Gentoo</b></summary>
-
-```bash
-sudo emerge net-libs/libpcap dev-qt/qtgui:5 sys-devel/gcc sys-devel/make dev-python/pygobject x11-libs/gtk+:3 net-analyzer/arp-scan
-pip3 install scapy netifaces
-```
-</details>
-
-<details>
-<summary><b>Void Linux</b></summary>
-
-```bash
-sudo xbps-install -S libpcap-devel qt5-devel base-devel python3-PyGObject gtk+3-devel arp-scan
-pip3 install scapy netifaces
-```
-</details>
-
-## 🚀 Запуск
-
-Программе требуются root-привилегии для работы с сырыми сокетами и `libpcap`:
-
-```bash
-sudo python3 newgui.py
-```
-
-> 💡 **Совет:** для мониторинга пакетов, генерируемых программой, рекомендуется параллельно запустить **[Wireshark](https://www.wireshark.org/)**.
-
-## 📁 Структура репозитория
-
-```
-Gotcha-linux/
-├── bin/          # нативные C++-бинарники сетевых модулей (libpcap)
-├── newgui.py     # точка входа — GTK-интерфейс
-└── README.md
-```
-
-## 🗒️ Релизы
-
-Проект развивается через теги релизов (например, `linux-v0.951`, `Gotcha-linux_V0.99`) — актуальный список и changelog смотрите на странице **[Releases](https://github.com/TeZFuN/Gotcha-linux/releases)**.
-
-## ⚠️ Дисклеймер
-
-Gotcha Linux — инструмент для **тестирования сетевой безопасности в контролируемой среде** (собственная лаборатория, стенд, сеть, на использование которой у вас есть явное разрешение). Использование инструмента против чужой инфраструктуры без согласия владельца может быть незаконным. Автор и контрибьюторы не несут ответственности за неправомерное использование.
-
-## 🤝 Благодарности
-
-- **[hedromanie](https://github.com/hedromanie)** — автор оригинального проекта Gotcha (Windows)
-- **[TeZFuN](https://github.com/TeZFuN)** — автор официального Linux-форка
-
-## 📄 Лицензия
-
-Проект распространяется под лицензией **MIT** — см. файл [LICENSE](LICENSE).
+2. Быстрый запуск через run.shchmod +x run.sh
+sudo ./run.sh
+3. Ручная сборка через CMakemkdir -p build && cd build
+cmake ..
+cmake --build . -j$(nproc)
+4. Сборка AppImageДля создания переносимого AppImage-пакета предусмотрен скрипт build-appimage.sh:chmod +x build-appimage.sh
+./build-appimage.sh
+[!TIP]
+Для анализа и визуального контроля генерируемых пакетов во время тестирования удобно запускать Wireshark параллельно с утилитой.📂 Структура репозитория (main)Gotcha-linux/
+├── bin/                    # Исходники сетевых модулей (C++ и Go)
+│   ├── ARPspoof.cpp
+│   ├── ARPspoof.go
+│   ├── DHCP.cpp
+│   ├── DHCPstarvation.cpp
+│   ├── DNSspoof.cpp
+│   ├── MACflood.cpp
+│   ├── NParpT.go
+│   ├── NPicmpT.go
+│   ├── NPtcpT.go
+│   ├── NPudpT.go
+│   ├── go.mod
+│   ├── go.sum
+│   ├── ismp.cpp
+│   ├── mac_flood.cpp
+│   ├── main.go
+│   ├── tcp_flood.cpp
+│   └── upddos.cpp
+├── CMakeLists.txt          # Конфигурация сборки CMake
+├── main.cpp                # Основной исходный файл приложения (C++)
+├── run.sh                  # Скрипт запуска
+├── build-appimage.sh       # Скрипт сборки AppImage
+└── README.md               # Документация проекта
+🏷️ РелизыГотовые сборки и история версий (включая linux-v0.951 и Gotcha-linux_V0.99) доступны на странице Releases.⚠️ Дисклеймер[!CAUTION]
+Этот инструмент предназначен исключительно для образовательных целей, исследований и авторизованного тестирования безопасности в изолированных или контролируемых сетях.Используйте Gotcha Linux только в собственных сетях или при наличии явного разрешения владельца инфраструктуры. Авторы проекта не несут ответственности за неправомерное использование утилиты или любой ущерб, вызванный её применением.🙏 Авторы и благодарностиhedromanie — автор оригинального проекта Gotcha для Windows.TeZFuN — автор и мейнтейнер Linux-порта Gotcha-linux.
